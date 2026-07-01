@@ -1,0 +1,220 @@
+.msg-screen {
+    position: absolute;
+    inset: 0;
+    background: var(--bg-base);
+    display: flex;
+    flex-direction: column;
+    z-index: 400;
+    animation: screenIn 0.18s ease;
+}
+
+@keyframes screenIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.msg-header {
+    padding: 16px 16px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-surface);
+    flex-shrink: 0;
+}
+
+.msg-origin {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+}
+
+.msg-origin-icon {
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    line-height: 0;
+}
+
+.msg-origin-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.msg-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.msg-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.msg-alert {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 13px;
+    background: rgba(232, 131, 26, 0.1);
+    border: 1px solid rgba(232, 131, 26, 0.25);
+    border-radius: var(--radius-lg);
+    color: var(--accent);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.msg-alert svg { flex-shrink: 0; }
+
+.msg-danger {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 11px 13px;
+    background: var(--red);
+    border: 1px solid var(--red);
+    border-radius: var(--radius-lg);
+    color: #fff;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.msg-danger svg { flex-shrink: 0; margin-top: 1px; }
+
+.msg-section {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+.msg-section-label {
+    display: block;
+    padding: 9px 13px 0;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+}
+
+.msg-signer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 13px 12px;
+}
+
+.msg-signer-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #5470C6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+    text-transform: uppercase;
+}
+
+.msg-signer-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.msg-signer-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.msg-signer-addr {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'Monaco', 'Courier New', monospace;
+}
+
+.msg-content {
+    padding: 10px 13px 13px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    white-space: pre-wrap;
+    line-height: 1.6;
+    font-family: 'Monaco', 'Courier New', monospace;
+    max-height: 140px;
+    overflow-y: auto;
+    border-top: 1px solid var(--border);
+}
+
+.msg-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 10px 12px;
+    background: var(--red-dim);
+    border: 1px solid rgba(201, 59, 59, 0.2);
+    border-radius: var(--radius-lg);
+    color: var(--red);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.msg-warning svg { flex-shrink: 0; margin-top: 1px; }
+
+.msg-footer {
+    display: flex;
+    gap: 10px;
+    padding: 12px 14px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-surface);
+    flex-shrink: 0;
+}
+
+.msg-reject-btn {
+    flex: 1;
+    padding: 11px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.msg-reject-btn:hover {
+    background: var(--red-dim);
+    color: var(--red);
+    border-color: rgba(201, 59, 59, 0.3);
+}
+
+.msg-sign-btn {
+    flex: 2;
+    padding: 11px;
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius-lg);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.msg-sign-btn:hover { background: var(--accent-hover); }

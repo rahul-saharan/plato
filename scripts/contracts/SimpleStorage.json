@@ -1,0 +1,35 @@
+{
+  "contractName": "SimpleStorage",
+  "compiler": "solc 0.8.26+commit.8a97fa7a (--optimize)",
+  "source": "SimpleStorage.sol",
+  "selectors": {
+    "set(uint256)": "0x60fe47b1",
+    "get()": "0x6d4ce63c"
+  },
+  "abi": [
+    {
+      "anonymous": false,
+      "inputs": [
+        { "indexed": true, "internalType": "address", "name": "setter", "type": "address" },
+        { "indexed": false, "internalType": "uint256", "name": "newValue", "type": "uint256" }
+      ],
+      "name": "ValueChanged",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "get",
+      "outputs": [{ "internalType": "uint256", "name": "", "type": "uint256" }],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [{ "internalType": "uint256", "name": "_value", "type": "uint256" }],
+      "name": "set",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+  ],
+  "bytecode": "0x6080604052348015600e575f80fd5b5060e18061001b5f395ff3fe6080604052348015600e575f80fd5b50600436106030575f3560e01c806360fe47b11460345780636d4ce63c146045575b5f80fd5b6043603f3660046095565b6059565b005b5f5460405190815260200160405180910390f35b5f81905560405181815233907fe2b64d6eb95e02b6354c9dad0f0b75f05c8659bc5f2a0f91bc457fc27c55c6889060200160405180910390a250565b5f6020828403121560a4575f80fd5b503591905056fea26469706673582212202444a8800ac4a72c678b54ca3e15df37183c8ac60dd9fe535d9e1100286e833464736f6c634300081a0033"
+}

@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Plato Wallet — DApp Test Suite</title>
+<style>
+  :root {
+    --bg:      #1E2124;
+    --surface: #282B2F;
+    --card:    #33373B;
+    --border:  #3A3D42;
+    --accent:  #E8831A;
+    --green:   #2DAA57;
+    --red:     #C93B3B;
+    --yellow:  #E8A020;
+    --text:    #F0F2F4;
+    --muted:   #6B7178;
+    --mono:    'Monaco','Courier New',monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 13px; min-height: 100vh; }
+
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
+  .logo  { font-size: 17px; font-weight: 800; color: var(--accent); letter-spacing: -0.02em; }
+  .logo span { color: var(--text); }
+  #status-badge { padding: 4px 12px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+  .badge-dis  { background: rgba(201,59,59,.15);  color: var(--red);    border: 1px solid rgba(201,59,59,.3);  }
+  .badge-con  { background: rgba(45,170,87,.15);  color: var(--green);  border: 1px solid rgba(45,170,87,.3);  }
+  .badge-pend { background: rgba(232,160,32,.15); color: var(--yellow); border: 1px solid rgba(232,160,32,.3); }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px; display: grid; grid-template-columns: 1fr 380px; gap: 20px; align-items: start; }
+
+  /* Sections */
+  .sections { display: flex; flex-direction: column; gap: 16px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .sec-title { padding: 12px 16px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .sec-title .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .sec-body  { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+
+  /* Test rows */
+  .test-row { display: flex; align-items: center; gap: 10px; }
+  .test-info { flex: 1; min-width: 0; }
+  .test-name { font-size: 12px; font-weight: 600; color: var(--text); }
+  .test-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .tag { display: inline-block; font-size: 9px; font-weight: 700; text-transform: uppercase; padding: 1px 5px; border-radius: 4px; margin-left: 6px; vertical-align: middle; }
+  .tag-impl { background: rgba(45,170,87,.15); color: var(--green); border: 1px solid rgba(45,170,87,.3); }
+  .tag-todo { background: rgba(107,113,120,.15); color: var(--muted); border: 1px solid var(--border); }
+
+  /* Payload toggle */
+  .test-block { display: flex; flex-direction: column; gap: 6px; }
+  .payload-toggle {
+    background: none; border: none; color: var(--muted); cursor: pointer;
+    font-size: 10px; font-weight: 600; text-align: left; padding: 0;
+    display: flex; align-items: center; gap: 4px; margin-top: 2px;
+  }
+  .payload-toggle:hover { color: var(--text); }
+  .payload-toggle .chevron { display: inline-block; transition: transform .15s; font-size: 8px; }
+  .payload-toggle.open .chevron { transform: rotate(90deg); }
+  .payload-box {
+    display: none;
+    background: #1A1C1F;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: #9BA3AD;
+    white-space: pre;
+    overflow-x: auto;
+    line-height: 1.6;
+  }
+  .payload-box.visible { display: block; }
+  .payload-key   { color: #7AB0D4; }
+  .payload-str   { color: #98C379; }
+  .payload-num   { color: #D19A66; }
+  .payload-bool  { color: #E5C07B; }
+  .payload-null  { color: var(--muted); }
+
+  button.run {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .15s;
+    white-space: nowrap;
+  }
+  button.run:hover  { background: #3E4246; border-color: #4C5057; }
+  button.run:active { transform: scale(.97); }
+  button.run:disabled { opacity: .4; cursor: not-allowed; }
+  button.run.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.run.primary:hover { background: #D47514; }
+
+  /* Console */
+  .console-panel { position: sticky; top: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .console-hdr   { padding: 10px 14px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  #log { height: 640px; overflow-y: auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; }
+  #log::-webkit-scrollbar { width: 3px; }
+  #log::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .entry { font-family: var(--mono); font-size: 11px; line-height: 1.5; border-radius: 5px; padding: 5px 8px; }
+  .entry-info   { background: #282B2F; color: #B0B6BC; }
+  .entry-send   { background: rgba(232,131,26,.08); color: var(--accent); }
+  .entry-ok     { background: rgba(45,170,87,.08);  color: var(--green); }
+  .entry-err    { background: rgba(201,59,59,.08);  color: var(--red); }
+  .entry-warn   { background: rgba(232,160,32,.08); color: var(--yellow); }
+  .entry-val    { background: #1E2124; color: #B0B6BC; white-space: pre-wrap; word-break: break-all; }
+  .entry-payload { background: #1A1C1F; color: #7AB0D4; white-space: pre-wrap; word-break: break-all; border-left: 2px solid var(--accent); }
+  .ts   { opacity: .45; margin-right: 5px; }
+  .btn-clear { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 11px; }
+  .btn-clear:hover { color: var(--text); }
+
+  .divider { height: 1px; background: var(--border); }
+
+  .field-input {
+    width: 100%;
+    background: #1A1C1F;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .field-input:focus { outline: none; border-color: var(--accent); }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Plato<span>Wallet</span> — DApp Test Suite</div>
+  <span id="status-badge" class="badge-dis">Not Connected</span>
+</header>
+
+<main>
+  <div class="sections">
+
+    <!-- ── Quick Connect ── -->
+    <section>
+      <div class="sec-title">
+        <span class="dot" style="background:var(--green)"></span>
+        Quick Connect &amp; Status
+      </div>
+      <div class="sec-body">
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">Connect Wallet <span class="tag tag-impl">Implemented</span></div>
+              <div class="test-desc">Request accounts — triggers approval popup. Green dot appears in wallet header on success.</div>
+            </div>
+            <button class="run primary" onclick="connectWallet()">Connect</button>
+          </div>
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">Check Connection <span class="tag tag-impl">Implemented</span></div>
+              <div class="test-desc">eth_accounts — returns connected address if approved, empty array if not.</div>
+            </div>
+            <button class="run" onclick="checkConnection()">Check</button>
+          </div>
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">Provider Flags <span class="tag tag-impl">Implemented</span></div>
+              <div class="test-desc">Verify window.ethereum and window.plato.ethereum are present.</div>
+            </div>
+            <button class="run" onclick="checkProviderFlags()">Check</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── Provider Detection ── -->
+    <section>
+      <div class="sec-title">
+        <span class="dot" style="background:#7B3FE4"></span>
+        Provider Detection
+      </div>
+      <div class="sec-body">
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">window.ethereum <span class="tag tag-impl">Implemented</span></div>
+              <div class="test-desc">Check if Plato injected the EIP-1193 provider</div>
+            </div>
+            <button class="run" onclick="detectProvider()">Check</button>
+          </div>
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">window.plato.ethereum <span class="tag tag-impl">Implemented</span></div>
+              <div class="test-desc">Plato-specific namespace provider</div>
+            </div>
+            <button class="run" onclick="detectPlatoProvider()">Check</button>
+          </div>
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">EIP-6963 Announce <span class="tag tag-impl">Implemented</span></div>
+              <div class="test-desc">Multi-wallet discovery via eip6963:announceProvider</div>
+            </div>
+            <button class="run" onclick="testEIP6963()">Listen</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box"><span class="payload-key">// Browser event — no JSON-RPC payload
+</span><span class="payload-key">window</span>.dispatchEvent(<span class="payload-key">new</span> Event(<span class="payload-str">'eip6963:requestProvider'</span>));
+
+<span class="payload-key">// Wallet responds with:</span>
+window.addEventListener(<span class="payload-str">'eip6963:announceProvider'</span>, (e) => {
+  console.log(e.detail.info);  <span class="payload-key">// { uuid, name, icon, rdns }</span>
+  console.log(e.detail.provider);  <span class="payload-key">// EIP-1193 provider</span>
+});</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── Connection ── -->
+    <section>
+      <div class="sec-title">
+        <span class="dot" style="background:var(--green)"></span>
+        Connection
+      </div>
+      <div class="sec-body">
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">eth_requestAccounts <span class="tag tag-impl">Implemented</span></div>
+              <div class="test-desc">Request wallet connection — triggers approval popup</div>
+            </div>
+            <button class="run primary" onclick="connectWallet()">Connect</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"eth_requestAccounts"</span>,
+  <span class="payload-key">"params"</span>: []
+}
+
+<span class="payload-key">// Returns:</span>  [<span class="payload-str">"0xYourAddress"</span>]</div>
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">eth_accounts <span class="tag tag-impl">Implemented</span></div>
+              <div class="test-desc">Get currently connected accounts (no popup)</div>
+            </div>
+            <button class="run" onclick="getAccounts()">Run</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"eth_accounts"</span>,
+  <span class="payload-key">"params"</span>: []
+}
+
+<span class="payload-key">// Returns:</span>  [] if not connected, or [<span class="payload-str">"0xYourAddress"</span>] if connected</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── Chain / Network ── -->
+    <section>
+      <div class="sec-title">
+        <span class="dot" style="background:#627EEA"></span>
+        Chain & Network
+      </div>
+      <div class="sec-body">
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">eth_chainId <span class="tag tag-impl">Implemented</span></div>
+              <div class="test-desc">Current chain ID in hex (e.g. 0x1 for Ethereum)</div>
+            </div>
+            <button class="run" onclick="getChainId()">Run</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"eth_chainId"</span>,
+  <span class="payload-key">"params"</span>: []
+}
+
+<span class="payload-key">// Returns:</span>  <span class="payload-str">"0x1"</span>   (Ethereum Mainnet)
+<span class="payload-key">// Returns:</span>  <span class="payload-str">"0x89"</span>  (Polygon)
+<span class="payload-key">// Returns:</span>  <span class="payload-str">"0x38"</span>  (BNB Chain)</div>
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">net_version <span class="tag tag-impl">Implemented</span></div>
+              <div class="test-desc">Current network ID as a decimal string</div>
+            </div>
+            <button class="run" onclick="getNetVersion()">Run</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"net_version"</span>,
+  <span class="payload-key">"params"</span>: []
+}
+
+<span class="payload-key">// Returns:</span>  <span class="payload-str">"1"</span>    (Ethereum — decimal string, not hex)</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">wallet_switchEthereumChain <span class="tag tag-impl">Implemented</span></div>
+              <div class="test-desc">Switch to Polygon (chainId 0x89) — shows approval popup</div>
+            </div>
+            <button class="run" onclick="switchToPolygon()">Switch</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"wallet_switchEthereumChain"</span>,
+  <span class="payload-key">"params"</span>: [
+    { <span class="payload-key">"chainId"</span>: <span class="payload-str">"0x89"</span> }
+  ]
+}
+
+<span class="payload-key">// chainId must already be in the wallet's network list.
+// Returns:</span>  <span class="payload-null">null</span> on success
+<span class="payload-key">// Throws: </span> 4902 if chain not found in wallet</div>
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">wallet_addEthereumChain <span class="tag tag-impl">Implemented</span></div>
+              <div class="test-desc">Add Sepolia testnet — shows add-network approval popup</div>
+            </div>
+            <button class="run" onclick="addSepolia()">Add</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"wallet_addEthereumChain"</span>,
+  <span class="payload-key">"params"</span>: [
+    {
+      <span class="payload-key">"chainId"</span>:            <span class="payload-str">"0xaa36a7"</span>,
+      <span class="payload-key">"chainName"</span>:          <span class="payload-str">"Sepolia Testnet"</span>,
+      <span class="payload-key">"nativeCurrency"</span>: {
+        <span class="payload-key">"name"</span>:     <span class="payload-str">"Sepolia ETH"</span>,
+        <span class="payload-key">"symbol"</span>:   <span class="payload-str">"ETH"</span>,
+        <span class="payload-key">"decimals"</span>: <span class="payload-num">18</span>
+      },
+      <span class="payload-key">"rpcUrls"</span>:            [<span class="payload-str">"https://ethereum-sepolia-rpc.publicnode.com"</span>],
+      <span class="payload-key">"blockExplorerUrls"</span>:  [<span class="payload-str">"https://sepolia.etherscan.io"</span>]
+    }
+  ]
+}
+
+<span class="payload-key">// Returns:</span>  <span class="payload-null">null</span> on success (chain added &amp; switched to)</div>
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">
+                wallet_addEthereumChain
+                <span class="tag tag-impl">Implemented</span>
+                <span class="tag" style="background:rgba(0,180,216,.15);color:#00B4D8;border:1px solid rgba(0,180,216,.3)">Custom-Network</span>
+              </div>
+              <div class="test-desc">Add Testnet (chainId 6163, symbol TEST) — auto-assigns color in wallet</div>
+            </div>
+            <button class="run" onclick="addCustomChain()">Add</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"wallet_addEthereumChain"</span>,
+  <span class="payload-key">"params"</span>: [
+    {
+      <span class="payload-key">"chainId"</span>:           <span class="payload-str">"0x1813"</span>,          <span class="payload-key">// 6163 decimal</span>
+      <span class="payload-key">"chainName"</span>:         <span class="payload-str">"Custom-Network Testnet"</span>,
+      <span class="payload-key">"nativeCurrency"</span>: {
+        <span class="payload-key">"name"</span>:     <span class="payload-str">"Custom-Network"</span>,
+        <span class="payload-key">"symbol"</span>:   <span class="payload-str">"TEST"</span>,
+        <span class="payload-key">"decimals"</span>: <span class="payload-num">18</span>
+      },
+      <span class="payload-key">"rpcUrls"</span>:           [<span class="payload-str">"http://localhost:8545"</span>],
+      <span class="payload-key">"blockExplorerUrls"</span>: []
+    }
+  ]
+}
+
+<span class="payload-key">// Returns:</span>  <span class="payload-null">null</span> on success — network appears in wallet &amp; auto-switches
+<span class="payload-key">// Color:</span>    auto-assigned from palette (no gray default)</div>
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">
+                wallet_switchEthereumChain
+                <span class="tag tag-impl">Implemented</span>
+                <span class="tag" style="background:rgba(0,180,216,.15);color:#00B4D8;border:1px solid rgba(0,180,216,.3)">Custom-Network</span>
+              </div>
+              <div class="test-desc">Switch to Custom-Network Testnet (must be added first)</div>
+            </div>
+            <button class="run" onclick="switchToCustomChain()">Switch</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"wallet_switchEthereumChain"</span>,
+  <span class="payload-key">"params"</span>: [{ <span class="payload-key">"chainId"</span>: <span class="payload-str">"0x1813"</span> }]
+}
+
+<span class="payload-key">// Returns:</span>  <span class="payload-null">null</span> on success
+<span class="payload-key">// Throws:</span>   4902 if Custom-Network hasn't been added yet — use Add first</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">chainChanged event <span class="tag tag-impl">Implemented</span></div>
+              <div class="test-desc">Listen for network change events from wallet</div>
+            </div>
+            <button class="run" onclick="listenChainChange()">Listen</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box"><span class="payload-key">// Emitted by wallet whenever the active chain changes.
+// No request payload — subscribe via:</span>
+
+provider.on(<span class="payload-str">'chainChanged'</span>, (chainId) => {
+  <span class="payload-key">// chainId:</span>  <span class="payload-str">"0x89"</span>  (hex string)
+  window.location.reload(); <span class="payload-key">// recommended per EIP-1193</span>
+});</div>
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">accountsChanged event <span class="tag tag-impl">Implemented</span></div>
+              <div class="test-desc">Listen for account change events from wallet</div>
+            </div>
+            <button class="run" onclick="listenAccountsChange()">Listen</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box"><span class="payload-key">// Emitted by wallet when the selected account changes.
+// No request payload — subscribe via:</span>
+
+provider.on(<span class="payload-str">'accountsChanged'</span>, (accounts) => {
+  <span class="payload-key">// accounts:</span>  [<span class="payload-str">"0xYourAddress"</span>]  or  [] if disconnected
+});</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── Message Signing ── -->
+    <section>
+      <div class="sec-title">
+        <span class="dot" style="background:var(--yellow)"></span>
+        Message Signing
+      </div>
+      <div class="sec-body">
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">personal_sign <span class="tag tag-impl">Implemented</span></div>
+              <div class="test-desc">Sign a human-readable message (prefixed "\x19Ethereum Signed Message")</div>
+            </div>
+            <button class="run" onclick="personalSign()">Sign</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"personal_sign"</span>,
+  <span class="payload-key">"params"</span>: [
+    <span class="payload-str">"0x48656c6c6f2066726f6d20506c61746f2044417070205465737421"</span>,
+    <span class="payload-key">// ^ hex-encoded UTF-8: "Hello from Plato DApp Test!"</span>
+    <span class="payload-str">"0xYourAccountAddress"</span>
+  ]
+}
+
+<span class="payload-key">// Returns:</span>  65-byte hex signature (0x + 130 hex chars)
+<span class="payload-key">// Format:</span>   r (32 bytes) + s (32 bytes) + v (1 byte)
+<span class="payload-key">// Example:</span>  <span class="payload-str">"0x1b3c...ef01"</span></div>
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">eth_sign <span class="tag tag-impl">Implemented</span></div>
+              <div class="test-desc">Sign a raw 32-byte hash (dangerous — no prefix added)</div>
+            </div>
+            <button class="run" onclick="ethSign()">Sign</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"eth_sign"</span>,
+  <span class="payload-key">"params"</span>: [
+    <span class="payload-str">"0xYourAccountAddress"</span>,
+    <span class="payload-str">"0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"</span>
+    <span class="payload-key">// ^ exactly 32 bytes (64 hex chars) — the raw hash to sign</span>
+  ]
+}
+
+<span class="payload-key">// Returns:</span>  65-byte hex signature
+<span class="payload-key">// Warning:</span>  No Ethereum prefix — can sign arbitrary data.
+<span class="payload-key">//            Many wallets show a "dangerous" warning for this method.</span></div>
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">eth_signTypedData_v4 <span class="tag tag-impl">Implemented</span></div>
+              <div class="test-desc">EIP-712 typed data signing (used for permits, Seaport, gasless approvals)</div>
+            </div>
+            <button class="run" onclick="signTypedData()">Sign</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"eth_signTypedData_v4"</span>,
+  <span class="payload-key">"params"</span>: [
+    <span class="payload-str">"0xYourAccountAddress"</span>,
+    <span class="payload-str">"{\"domain\":{\"name\":\"Plato Test\",\"version\":\"1\",\"chainId\":1},\"types\":{\"EIP712Domain\":[{\"name\":\"name\",\"type\":\"string\"},{\"name\":\"version\",\"type\":\"string\"},{\"name\":\"chainId\",\"type\":\"uint256\"}],\"Message\":[{\"name\":\"content\",\"type\":\"string\"},{\"name\":\"sender\",\"type\":\"address\"},{\"name\":\"timestamp\",\"type\":\"uint256\"}]},\"primaryType\":\"Message\",\"message\":{\"content\":\"Typed data signature test\",\"sender\":\"0xYourAddress\",\"timestamp\":1714300000}}"</span>
+  ]
+}
+
+<span class="payload-key">// Expanded typed data object:</span>
+{
+  <span class="payload-key">"domain"</span>: {
+    <span class="payload-key">"name"</span>:    <span class="payload-str">"Plato Test"</span>,
+    <span class="payload-key">"version"</span>: <span class="payload-str">"1"</span>,
+    <span class="payload-key">"chainId"</span>: <span class="payload-num">1</span>
+  },
+  <span class="payload-key">"types"</span>: {
+    <span class="payload-key">"EIP712Domain"</span>: [
+      { <span class="payload-key">"name"</span>: <span class="payload-str">"name"</span>,    <span class="payload-key">"type"</span>: <span class="payload-str">"string"</span>  },
+      { <span class="payload-key">"name"</span>: <span class="payload-str">"version"</span>, <span class="payload-key">"type"</span>: <span class="payload-str">"string"</span>  },
+      { <span class="payload-key">"name"</span>: <span class="payload-str">"chainId"</span>, <span class="payload-key">"type"</span>: <span class="payload-str">"uint256"</span> }
+    ],
+    <span class="payload-key">"Message"</span>: [
+      { <span class="payload-key">"name"</span>: <span class="payload-str">"content"</span>,   <span class="payload-key">"type"</span>: <span class="payload-str">"string"</span>  },
+      { <span class="payload-key">"name"</span>: <span class="payload-str">"sender"</span>,    <span class="payload-key">"type"</span>: <span class="payload-str">"address"</span> },
+      { <span class="payload-key">"name"</span>: <span class="payload-str">"timestamp"</span>, <span class="payload-key">"type"</span>: <span class="payload-str">"uint256"</span> }
+    ]
+  },
+  <span class="payload-key">"primaryType"</span>: <span class="payload-str">"Message"</span>,
+  <span class="payload-key">"message"</span>: {
+    <span class="payload-key">"content"</span>:   <span class="payload-str">"Typed data signature test"</span>,
+    <span class="payload-key">"sender"</span>:    <span class="payload-str">"0xYourAccountAddress"</span>,
+    <span class="payload-key">"timestamp"</span>: <span class="payload-num">1714300000</span>
+  }
+}
+
+<span class="payload-key">// Returns:</span>  65-byte hex signature</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── Transactions ── -->
+    <section>
+      <div class="sec-title">
+        <span class="dot" style="background:var(--accent)"></span>
+        Transactions
+      </div>
+      <div class="sec-body">
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">eth_sendTransaction <span class="tag tag-impl">Implemented</span></div>
+              <div class="test-desc">Broadcast 0 ETH to self — shows TxConfirm then TxBroadcast</div>
+            </div>
+            <button class="run" onclick="sendTransaction()">Send</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"eth_sendTransaction"</span>,
+  <span class="payload-key">"params"</span>: [
+    {
+      <span class="payload-key">"from"</span>:  <span class="payload-str">"0xYourAccountAddress"</span>,
+      <span class="payload-key">"to"</span>:    <span class="payload-str">"0xRecipientAddress"</span>,
+      <span class="payload-key">"value"</span>: <span class="payload-str">"0x0"</span>,            <span class="payload-key">// wei in hex  (0x0 = 0 ETH)</span>
+      <span class="payload-key">"data"</span>:  <span class="payload-str">"0x"</span>             <span class="payload-key">// empty calldata for plain ETH transfer</span>
+      <span class="payload-key">// "gas":     "0x5208",</span>   <span class="payload-key">// optional — wallet estimates if omitted</span>
+      <span class="payload-key">// "gasPrice":"0x...",</span>   <span class="payload-key">// optional legacy gas price</span>
+      <span class="payload-key">// "maxFeePerGas":      "0x...",</span>  <span class="payload-key">// EIP-1559</span>
+      <span class="payload-key">// "maxPriorityFeePerGas": "0x...",</span>
+      <span class="payload-key">// "nonce": "0x...",</span>     <span class="payload-key">// optional — wallet fetches if omitted</span>
+    }
+  ]
+}
+
+<span class="payload-key">// Returns:</span>  transaction hash  e.g. <span class="payload-str">"0xabc123..."</span>
+<span class="payload-key">// Flow:   </span>  TxConfirm popup → user approves → signed &amp; broadcast → TxBroadcast screen
+
+<span class="payload-key">// Example with real ETH value (0.001 ETH):</span>
+<span class="payload-key">"value"</span>: <span class="payload-str">"0x38D7EA4C68000"</span>   <span class="payload-key">// parseInt(0.001 * 1e18).toString(16)</span>
+
+<span class="payload-key">// Example ERC-20 transfer (transfer(address,uint256)):</span>
+<span class="payload-key">"to"</span>:   <span class="payload-str">"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"</span>,  <span class="payload-key">// USDC</span>
+<span class="payload-key">"data"</span>: <span class="payload-str">"0xa9059cbb"</span>                            <span class="payload-key">// transfer(address,uint256) selector</span>
+      + <span class="payload-str">"000000000000000000000000RecipientAddress"</span>  <span class="payload-key">// padded address</span>
+      + <span class="payload-str">"0000000000000000000000000000000000000000000000000000000000989680"</span>  <span class="payload-key">// 10 USDC (6 decimals)</span></div>
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">eth_signTransaction <span class="tag tag-impl">Implemented</span></div>
+              <div class="test-desc">Sign a transaction without broadcasting — returns raw signed hex</div>
+            </div>
+            <button class="run" onclick="signTransaction()">Sign</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"eth_signTransaction"</span>,
+  <span class="payload-key">"params"</span>: [
+    {
+      <span class="payload-key">"from"</span>:  <span class="payload-str">"0xYourAccountAddress"</span>,
+      <span class="payload-key">"to"</span>:    <span class="payload-str">"0xRecipientAddress"</span>,
+      <span class="payload-key">"value"</span>: <span class="payload-str">"0x0"</span>,
+      <span class="payload-key">"data"</span>:  <span class="payload-str">"0x"</span>,
+      <span class="payload-key">"gas"</span>:   <span class="payload-str">"0x5208"</span>         <span class="payload-key">// 21000 — required for sign (no auto-estimate)</span>
+    }
+  ]
+}
+
+<span class="payload-key">// Returns:</span>  RLP-encoded signed transaction hex  e.g. <span class="payload-str">"0x02f8..."</span>
+<span class="payload-key">// Use:    </span>  broadcast later via eth_sendRawTransaction
+<span class="payload-key">// Flow:   </span>  TxSign popup → user approves → raw signed hex shown &amp; returned</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── Contract Deployment ── -->
+    <section>
+      <div class="sec-title">
+        <span class="dot" style="background:#7B3FE4"></span>
+        Contract Deployment
+        <span class="tag" style="margin-left:auto;background:rgba(123,63,228,.15);color:#a06bff;border:1px solid rgba(123,63,228,.3)">SimpleStorage</span>
+      </div>
+      <div class="sec-body">
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">Deploy SimpleStorage <span class="tag tag-impl">Implemented</span></div>
+              <div class="test-desc">Deploys via eth_sendTransaction (no "to", data = creation bytecode). Reads the address from the receipt. Use a testnet you have funds on.</div>
+            </div>
+            <button class="run primary" onclick="deployContract()">Deploy</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"eth_sendTransaction"</span>,
+  <span class="payload-key">"params"</span>: [{
+    <span class="payload-key">"from"</span>: <span class="payload-str">"0xYourAccountAddress"</span>,
+    <span class="payload-key">"data"</span>: <span class="payload-str">"0x6080604052…0033"</span>   <span class="payload-key">// SimpleStorage creation bytecode (no "to")</span>
+  }]
+}
+
+<span class="payload-key">// Returns:</span>  tx hash → poll eth_getTransactionReceipt → <span class="payload-key">receipt.contractAddress</span>
+<span class="payload-key">// Solidity:</span>
+<span class="payload-key">//   contract SimpleStorage {</span>
+<span class="payload-key">//     uint256 private value;</span>
+<span class="payload-key">//     function set(uint256 _value) public  // selector 0x60fe47b1</span>
+<span class="payload-key">//     function get() public view returns (uint256)  // selector 0x6d4ce63c</span>
+<span class="payload-key">//   }</span></div>
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">Deployed Address</div>
+              <div class="test-desc">Auto-filled after deploy — or paste an existing SimpleStorage address</div>
+            </div>
+          </div>
+          <input id="contract-addr" class="field-input" placeholder="0x… (deployed contract address)" />
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">set(uint256) <span class="tag tag-impl">Implemented</span></div>
+              <div class="test-desc">Stores a value on-chain via eth_sendTransaction (selector 0x60fe47b1 + padded uint256)</div>
+            </div>
+            <button class="run" onclick="setValue()">Set</button>
+          </div>
+          <input id="set-value" class="field-input" type="number" value="42" placeholder="value to store" />
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">get() <span class="tag tag-impl">Implemented</span></div>
+              <div class="test-desc">Reads the stored value via eth_call against the network RPC directly</div>
+            </div>
+            <button class="run" onclick="getValue()">Get</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── RPC Pass-through (Future) ── -->
+    <section>
+      <div class="sec-title">
+        <span class="dot" style="background:var(--muted)"></span>
+        RPC Pass-through
+        <span class="tag tag-todo" style="margin-left:auto">Not yet implemented</span>
+      </div>
+      <div class="sec-body">
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">eth_getBalance <span class="tag tag-todo">TODO</span></div>
+              <div class="test-desc">Get ETH balance for an address via wallet RPC proxy</div>
+            </div>
+            <button class="run" onclick="rpc('eth_getBalance', [currentAccount(), 'latest'])">Run</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"eth_getBalance"</span>,
+  <span class="payload-key">"params"</span>: [<span class="payload-str">"0xYourAddress"</span>, <span class="payload-str">"latest"</span>]
+}
+<span class="payload-key">// Returns:</span>  balance in wei as hex  e.g. <span class="payload-str">"0x1BC16D674EC80000"</span>  (= 2 ETH)</div>
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">eth_blockNumber <span class="tag tag-todo">TODO</span></div>
+              <div class="test-desc">Current block number from the active network</div>
+            </div>
+            <button class="run" onclick="rpc('eth_blockNumber', [])">Run</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"eth_blockNumber"</span>,
+  <span class="payload-key">"params"</span>: []
+}
+<span class="payload-key">// Returns:</span>  latest block number as hex  e.g. <span class="payload-str">"0x13CED2F"</span></div>
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">eth_getTransactionCount <span class="tag tag-todo">TODO</span></div>
+              <div class="test-desc">Nonce / transaction count for current account</div>
+            </div>
+            <button class="run" onclick="rpc('eth_getTransactionCount', [currentAccount(), 'latest'])">Run</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"eth_getTransactionCount"</span>,
+  <span class="payload-key">"params"</span>: [<span class="payload-str">"0xYourAddress"</span>, <span class="payload-str">"latest"</span>]
+}
+<span class="payload-key">// Returns:</span>  nonce as hex  e.g. <span class="payload-str">"0x1A"</span>  (= 26 transactions sent)</span></div>
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">eth_gasPrice <span class="tag tag-todo">TODO</span></div>
+              <div class="test-desc">Current gas price in wei</div>
+            </div>
+            <button class="run" onclick="rpc('eth_gasPrice', [])">Run</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"eth_gasPrice"</span>,
+  <span class="payload-key">"params"</span>: []
+}
+<span class="payload-key">// Returns:</span>  gas price in wei as hex  e.g. <span class="payload-str">"0x6FC23AC00"</span>  (= 30 Gwei)</div>
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">eth_estimateGas <span class="tag tag-todo">TODO</span></div>
+              <div class="test-desc">Estimate gas for a simple ETH transfer</div>
+            </div>
+            <button class="run" onclick="rpc('eth_estimateGas', [{ from: currentAccount(), to: currentAccount(), value: '0x0' }])">Run</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"eth_estimateGas"</span>,
+  <span class="payload-key">"params"</span>: [
+    {
+      <span class="payload-key">"from"</span>:  <span class="payload-str">"0xYourAddress"</span>,
+      <span class="payload-key">"to"</span>:    <span class="payload-str">"0xRecipient"</span>,
+      <span class="payload-key">"value"</span>: <span class="payload-str">"0x0"</span>
+    }
+  ]
+}
+<span class="payload-key">// Returns:</span>  estimated gas in hex  e.g. <span class="payload-str">"0x5208"</span>  (= 21000 for plain ETH)</div>
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">eth_call <span class="tag tag-todo">TODO</span></div>
+              <div class="test-desc">Read-only contract call (USDC name on Ethereum)</div>
+            </div>
+            <button class="run" onclick="rpc('eth_call', [{ to: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', data: '0x06fdde03' }, 'latest'])">Run</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"eth_call"</span>,
+  <span class="payload-key">"params"</span>: [
+    {
+      <span class="payload-key">"to"</span>:   <span class="payload-str">"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"</span>,  <span class="payload-key">// USDC</span>
+      <span class="payload-key">"data"</span>: <span class="payload-str">"0x06fdde03"</span>   <span class="payload-key">// keccak256("name()")[0:4] — ABI selector</span>
+    },
+    <span class="payload-str">"latest"</span>
+  ]
+}
+<span class="payload-key">// Returns:</span>  ABI-encoded string  (decode: offset + length + UTF-8 bytes)
+<span class="payload-key">// Other common selectors:</span>
+<span class="payload-key">//   "0x95d89b41"</span>  symbol()
+<span class="payload-key">//   "0x313ce567"</span>  decimals()
+<span class="payload-key">//   "0x70a08231"</span>  balanceOf(address)  — append padded address</div>
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">eth_getTransactionReceipt <span class="tag tag-todo">TODO</span></div>
+              <div class="test-desc">Fetch receipt for a transaction hash</div>
+            </div>
+            <button class="run" onclick="promptAndRpcReceipt()">Run</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"eth_getTransactionReceipt"</span>,
+  <span class="payload-key">"params"</span>: [<span class="payload-str">"0xTransactionHash"</span>]
+}
+<span class="payload-key">// Returns:</span>  receipt object or null (if tx pending / not found)
+<span class="payload-key">// Key fields:</span>
+<span class="payload-key">//   status:          "0x1" = success, "0x0" = reverted</span>
+<span class="payload-key">//   gasUsed:         actual gas consumed</span>
+<span class="payload-key">//   blockNumber:     block it was mined in</span>
+<span class="payload-key">//   logs:            array of emitted events</span></div>
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">eth_getBlockByNumber <span class="tag tag-todo">TODO</span></div>
+              <div class="test-desc">Latest block details</div>
+            </div>
+            <button class="run" onclick="rpc('eth_getBlockByNumber', ['latest', false])">Run</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"eth_getBlockByNumber"</span>,
+  <span class="payload-key">"params"</span>: [
+    <span class="payload-str">"latest"</span>,  <span class="payload-key">// or hex block number e.g. "0xF4240"</span>
+    <span class="payload-bool">false</span>      <span class="payload-key">// false = tx hashes only, true = full tx objects</span>
+  ]
+}
+<span class="payload-key">// Returns:</span>  block object with number, hash, timestamp, transactions[]</div>
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">eth_getLogs <span class="tag tag-todo">TODO</span></div>
+              <div class="test-desc">Query event logs by filter</div>
+            </div>
+            <button class="run" onclick="rpc('eth_getLogs', [{ fromBlock: 'latest', toBlock: 'latest', address: [] }])">Run</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"eth_getLogs"</span>,
+  <span class="payload-key">"params"</span>: [
+    {
+      <span class="payload-key">"fromBlock"</span>: <span class="payload-str">"latest"</span>,
+      <span class="payload-key">"toBlock"</span>:   <span class="payload-str">"latest"</span>,
+      <span class="payload-key">"address"</span>:   <span class="payload-str">"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"</span>,  <span class="payload-key">// USDC</span>
+      <span class="payload-key">"topics"</span>:   [
+        <span class="payload-str">"0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"</span>
+        <span class="payload-key">// ^ keccak256("Transfer(address,address,uint256)")</span>
+      ]
+    }
+  ]
+}
+<span class="payload-key">// Returns:</span>  array of log objects (address, topics, data, blockNumber, txHash)</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── Permissions (Future) ── -->
+    <section>
+      <div class="sec-title">
+        <span class="dot" style="background:var(--muted)"></span>
+        Permissions (EIP-2255)
+        <span class="tag tag-todo" style="margin-left:auto">Not yet implemented</span>
+      </div>
+      <div class="sec-body">
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">wallet_requestPermissions <span class="tag tag-todo">TODO</span></div>
+              <div class="test-desc">Request granular permissions from the wallet</div>
+            </div>
+            <button class="run" onclick="rpc('wallet_requestPermissions', [{ eth_accounts: {} }])">Run</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"wallet_requestPermissions"</span>,
+  <span class="payload-key">"params"</span>: [{ <span class="payload-key">"eth_accounts"</span>: {} }]
+}
+<span class="payload-key">// Returns:</span>  array of granted permission objects</div>
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">wallet_getPermissions <span class="tag tag-todo">TODO</span></div>
+              <div class="test-desc">List currently granted permissions</div>
+            </div>
+            <button class="run" onclick="rpc('wallet_getPermissions', [])">Run</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"wallet_getPermissions"</span>,
+  <span class="payload-key">"params"</span>: []
+}
+<span class="payload-key">// Returns:</span>  array of currently active permissions</div>
+        </div>
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">wallet_revokePermissions <span class="tag tag-todo">TODO</span></div>
+              <div class="test-desc">Revoke a previously granted permission</div>
+            </div>
+            <button class="run" onclick="rpc('wallet_revokePermissions', [{ eth_accounts: {} }])">Run</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"wallet_revokePermissions"</span>,
+  <span class="payload-key">"params"</span>: [{ <span class="payload-key">"eth_accounts"</span>: {} }]
+}
+<span class="payload-key">// Returns:</span>  <span class="payload-null">null</span> on success</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── Assets (Future) ── -->
+    <section>
+      <div class="sec-title">
+        <span class="dot" style="background:var(--muted)"></span>
+        Assets
+        <span class="tag tag-todo" style="margin-left:auto">Not yet implemented</span>
+      </div>
+      <div class="sec-body">
+
+        <div class="test-block">
+          <div class="test-row">
+            <div class="test-info">
+              <div class="test-name">wallet_watchAsset <span class="tag tag-todo">TODO</span></div>
+              <div class="test-desc">Ask wallet to add USDC token to the token list (EIP-747)</div>
+            </div>
+            <button class="run" onclick="watchAsset()">Run</button>
+          </div>
+          <button class="payload-toggle" onclick="togglePayload(this)"><span class="chevron">></span> View Payload</button>
+          <div class="payload-box">{
+  <span class="payload-key">"method"</span>: <span class="payload-str">"wallet_watchAsset"</span>,
+  <span class="payload-key">"params"</span>: [{
+    <span class="payload-key">"type"</span>:    <span class="payload-str">"ERC20"</span>,
+    <span class="payload-key">"options"</span>: {
+      <span class="payload-key">"address"</span>:  <span class="payload-str">"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"</span>,  <span class="payload-key">// USDC</span>
+      <span class="payload-key">"symbol"</span>:   <span class="payload-str">"USDC"</span>,
+      <span class="payload-key">"decimals"</span>: <span class="payload-num">6</span>,
+      <span class="payload-key">"image"</span>:    <span class="payload-str">"https://example.com/usdc.png"</span>
+    }
+  }]
+}
+<span class="payload-key">// Returns:</span>  <span class="payload-bool">true</span> if user accepted, <span class="payload-bool">false</span> if declined</div>
+        </div>
+
+      </div>
+    </section>
+
+  </div><!-- /sections -->
+
+  <!-- Console -->
+  <div class="console-panel">
+    <div class="console-hdr">
+      Console
+      <button class="btn-clear" onclick="clearLog()">Clear</button>
+    </div>
+    <div id="log"></div>
+  </div>
+</main>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+let provider = null;
+let _accounts = [];
+
+function currentAccount() { return _accounts[0] || '0x0000000000000000000000000000000000000000'; }
+
+// ── SimpleStorage contract (solc 0.8.26 --optimize, see scripts/contracts/) ──
+const SIMPLE_STORAGE = {
+  bytecode: '0x6080604052348015600e575f80fd5b5060e18061001b5f395ff3fe6080604052348015600e575f80fd5b50600436106030575f3560e01c806360fe47b11460345780636d4ce63c146045575b5f80fd5b6043603f3660046095565b6059565b005b5f5460405190815260200160405180910390f35b5f81905560405181815233907fe2b64d6eb95e02b6354c9dad0f0b75f05c8659bc5f2a0f91bc457fc27c55c6889060200160405180910390a250565b5f6020828403121560a4575f80fd5b503591905056fea26469706673582212202444a8800ac4a72c678b54ca3e15df37183c8ac60dd9fe535d9e1100286e833464736f6c634300081a0033',
+  selectors: { set: '0x60fe47b1', get: '0x6d4ce63c' },
+};
+let deployedContract = null;
+
+// Read-only JSON-RPC endpoints by chainId. The wallet does not proxy raw reads
+// (eth_call / eth_getTransactionReceipt) yet, so reads go straight to the chain.
+const READ_RPC = {
+  '0x1':      'https://ethereum.publicnode.com',
+  '0x89':     'https://polygon-bor-rpc.publicnode.com',
+  '0x38':     'https://bsc-dataseed.binance.org',
+  '0xa4b1':   'https://arb1.arbitrum.io/rpc',
+  '0x2105':   'https://mainnet.base.org',
+  '0xaa36a7': 'https://ethereum-sepolia-rpc.publicnode.com',
+  '0x1194':   'https://localhost:8545',
+};
+
+async function readRpc(method, params) {
+  const chainId = await getProvider().request({ method: 'eth_chainId', params: [] });
+  const url = READ_RPC[chainId];
+  if (!url) throw new Error(`No read RPC configured for chainId ${chainId} — add it to READ_RPC`);
+  const res = await fetch(url, {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+  });
+  const json = await res.json();
+  if (json.error) throw new Error(`RPC ${json.error.code}: ${json.error.message}`);
+  return json.result;
+}
+
+function toUint256Hex(n) { return BigInt(n).toString(16).padStart(64, '0'); }
+
+async function waitForReceipt(hash, tries = 60) {
+  for (let i = 0; i < tries; i++) {
+    const receipt = await readRpc('eth_getTransactionReceipt', [hash]);
+    if (receipt) return receipt;
+    await new Promise(r => setTimeout(r, 3000));
+  }
+  throw new Error('receipt not found after polling — tx may still be pending');
+}
+
+function contractAddr() {
+  return (document.getElementById('contract-addr').value || '').trim() || deployedContract;
+}
+
+
+// ── Logger ─────────────────────────────────────────────────────────────────
+function ts() {
+  const d = new Date();
+  return [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2,'0')).join(':');
+}
+
+function log(type, msg) {
+  const el = document.getElementById('log');
+  const div = document.createElement('div');
+  div.className = `entry entry-${type}`;
+  div.innerHTML = `<span class="ts">${ts()}</span>${escHtml(String(msg))}`;
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+}
+
+function logVal(v) {
+  const el = document.getElementById('log');
+  const div = document.createElement('div');
+  div.className = 'entry entry-val';
+  div.textContent = typeof v === 'object' ? JSON.stringify(v, null, 2) : String(v);
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+}
+
+function logPayload(method, params) {
+  const el = document.getElementById('log');
+  const div = document.createElement('div');
+  div.className = 'entry entry-payload';
+  div.textContent = JSON.stringify({ method, params }, null, 2);
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function clearLog() { document.getElementById('log').innerHTML = ''; }
+
+// ── Payload toggle ─────────────────────────────────────────────────────────
+function togglePayload(btn) {
+  btn.classList.toggle('open');
+  const box = btn.nextElementSibling;
+  box.classList.toggle('visible');
+}
+
+// ── Provider init ──────────────────────────────────────────────────────────
+function getProvider() {
+  return window.plato?.ethereum || null;
+}
+
+function updateStatus(state) {
+  const el = document.getElementById('status-badge');
+  if (state === 'connected') {
+    el.textContent = 'Connected'; el.className = 'badge-con';
+  } else if (state === 'pending') {
+    el.textContent = 'Connecting…'; el.className = 'badge-pend';
+  } else {
+    el.textContent = 'Not Connected'; el.className = 'badge-dis';
+  }
+}
+
+window.addEventListener('load', () => {
+  provider = getProvider();
+  if (provider) {
+    log('ok', `Provider found: ${provider.isPlato ? 'Plato Wallet detected' : 'Unknown provider'}`);
+    provider.on('chainChanged',    chainId  => log('info', `chainChanged → ${chainId}`));
+    provider.on('accountsChanged', accounts => { _accounts = accounts; log('info', `accountsChanged → ${JSON.stringify(accounts)}`); updateStatus(accounts.length ? 'connected' : 'dis'); });
+    provider.on('connect',         info     => log('ok',   `connect event: chainId=${info?.chainId}`));
+    provider.on('disconnect',      err      => log('warn', `disconnect event: ${err?.message}`));
+  } else {
+    log('warn', 'No provider found — is Plato extension installed and enabled?');
+  }
+});
+
+// ── Helper: call any RPC method ────────────────────────────────────────────
+async function rpc(method, params) {
+  const p = getProvider();
+  if (!p) { log('err', 'No provider available'); return; }
+  log('send', `→ ${method}`);
+  logPayload(method, params);
+  try {
+    const result = await p.request({ method, params });
+    log('ok', `← ${method} OK`);
+    logVal(result);
+    return result;
+  } catch (e) {
+    log('err', `← ${method} ERROR: [${e.code}] ${e.message}`);
+  }
+}
+
+// ── Quick connect helpers ──────────────────────────────────────────────────
+async function checkConnection() {
+  const result = await rpc('eth_accounts', []);
+  if (Array.isArray(result) && result.length) {
+    _accounts = result;
+    updateStatus('connected');
+    log('ok', `Connected as ${result[0]}`);
+  } else {
+    updateStatus('dis');
+    log('warn', 'Not connected — click Connect to request accounts');
+  }
+}
+
+function checkProviderFlags() {
+  const eth   = window.ethereum;
+  const plato = window.plato?.ethereum;
+  if (!eth && !plato) { log('err', 'No provider found — is Plato extension installed?'); return; }
+  if (eth)   { log('ok', 'window.ethereum found'); logVal({ isPlato: eth.isPlato, chainId: eth.chainId, selectedAddress: eth.selectedAddress }); }
+  if (plato) { log('ok', 'window.plato.ethereum found'); logVal({ isPlato: plato.isPlato, chainId: plato.chainId }); }
+}
+
+// ── Provider detection ─────────────────────────────────────────────────────
+function detectProvider() {
+  const p = window.ethereum;
+  if (!p) { log('err', 'window.ethereum not found'); return; }
+  log('ok', 'window.ethereum found');
+  logVal({isPlato: p.isPlato, chainId: p.chainId, selectedAddress: p.selectedAddress });
+}
+
+function detectPlatoProvider() {
+  const p = window.plato?.ethereum;
+  if (!p) { log('err', 'window.plato.ethereum not found'); return; }
+  log('ok', 'window.plato.ethereum found');
+  logVal({ isPlato: p.isPlato, _isPlato: p._isPlato, chainId: p.chainId });
+}
+
+function testEIP6963() {
+  log('info', 'Dispatching eip6963:requestProvider …');
+  window.addEventListener('eip6963:announceProvider', e => {
+    log('ok', 'eip6963:announceProvider received');
+    logVal({ uuid: e.detail.info.uuid, name: e.detail.info.name, rdns: e.detail.info.rdns });
+  }, { once: true });
+  window.dispatchEvent(new Event('eip6963:requestProvider'));
+}
+
+// ── Connection ─────────────────────────────────────────────────────────────
+async function connectWallet() {
+  updateStatus('pending');
+  const result = await rpc('eth_requestAccounts', []);
+  if (result?.length) { _accounts = result; updateStatus('connected'); }
+  else updateStatus('dis');
+}
+
+async function getAccounts() {
+  const result = await rpc('eth_accounts', []);
+  if (result?.length) _accounts = result;
+}
+
+// ── Chain ──────────────────────────────────────────────────────────────────
+function getChainId()    { return rpc('eth_chainId', []); }
+function getNetVersion() { return rpc('net_version', []); }
+
+function switchToPolygon() {
+  return rpc('wallet_switchEthereumChain', [{ chainId: '0x89' }]);
+}
+
+function switchToCustomChain() {
+  return rpc('wallet_switchEthereumChain', [{ chainId: '0x1194' }]);
+}
+
+function addCustomChain() {
+  return rpc('wallet_addEthereumChain', [{
+    chainId:           '0x1194',
+    chainName:         'Custom-Network',
+    nativeCurrency:    { name: 'Custom-Network', symbol: 'TEST', decimals: 18 },
+    rpcUrls:           ['http://localhost:8545'],
+    blockExplorerUrls: [],
+  }]);
+}
+
+function addSepolia() {
+  return rpc('wallet_addEthereumChain', [{
+    chainId:           '0xaa36a7',
+    chainName:         'Sepolia Testnet',
+    nativeCurrency:    { name: 'Sepolia ETH', symbol: 'ETH', decimals: 18 },
+    rpcUrls:           ['https://ethereum-sepolia-rpc.publicnode.com'],
+    blockExplorerUrls: ['https://sepolia.etherscan.io'],
+  }]);
+}
+
+function listenChainChange() {
+  const p = getProvider();
+  if (!p) { log('err', 'No provider'); return; }
+  p.once('chainChanged', id => log('ok', `chainChanged fired → ${id}`));
+  log('info', 'Listening for next chainChanged event …');
+}
+
+function listenAccountsChange() {
+  const p = getProvider();
+  if (!p) { log('err', 'No provider'); return; }
+  p.once('accountsChanged', accs => log('ok', `accountsChanged fired → ${JSON.stringify(accs)}`));
+  log('info', 'Listening for next accountsChanged event …');
+}
+
+// ── Signing ────────────────────────────────────────────────────────────────
+function personalSign() {
+  const acc = currentAccount();
+  if (acc === '0x0000000000000000000000000000000000000000') { log('warn', 'Connect wallet first'); return; }
+  const msg = '0x' + Array.from(new TextEncoder().encode('Hello from Plato DApp Test Suite!')).map(b => b.toString(16).padStart(2,'0')).join('');
+  return rpc('personal_sign', [msg, acc]);
+}
+
+function ethSign() {
+  const acc = currentAccount();
+  if (acc === '0x0000000000000000000000000000000000000000') { log('warn', 'Connect wallet first'); return; }
+  const hash = '0x' + 'a'.repeat(64);
+  return rpc('eth_sign', [acc, hash]);
+}
+
+function signTypedData() {
+  const acc = currentAccount();
+  if (acc === '0x0000000000000000000000000000000000000000') { log('warn', 'Connect wallet first'); return; }
+  const typedData = {
+    domain: { name: 'Plato Test', version: '1', chainId: 1 },
+    types: {
+      EIP712Domain: [
+        { name: 'name',    type: 'string'  },
+        { name: 'version', type: 'string'  },
+        { name: 'chainId', type: 'uint256' },
+      ],
+      Message: [
+        { name: 'content',   type: 'string'  },
+        { name: 'sender',    type: 'address' },
+        { name: 'timestamp', type: 'uint256' },
+      ],
+    },
+    primaryType: 'Message',
+    message: {
+      content:   'This is a typed data signature test',
+      sender:    acc,
+      timestamp: Math.floor(Date.now() / 1000),
+    },
+  };
+  return rpc('eth_signTypedData_v4', [acc, JSON.stringify(typedData)]);
+}
+
+// ── Transactions ───────────────────────────────────────────────────────────
+function sendTransaction() {
+  const acc = currentAccount();
+  if (acc === '0x0000000000000000000000000000000000000000') { log('warn', 'Connect wallet first'); return; }
+  return rpc('eth_sendTransaction', [{
+    from:  acc,
+    to:    acc,
+    value: '0x0',
+    data:  '0x',
+  }]);
+}
+
+function signTransaction() {
+  const acc = currentAccount();
+  if (acc === '0x0000000000000000000000000000000000000000') { log('warn', 'Connect wallet first'); return; }
+  return rpc('eth_signTransaction', [{
+    from:  acc,
+    to:    acc,
+    value: '0x0',
+    data:  '0x',
+    gas:   '0x5208',
+  }]);
+}
+
+// ── Contract Deployment (SimpleStorage) ─────────────────────────────────────
+async function deployContract() {
+  const acc = currentAccount();
+  if (acc === '0x0000000000000000000000000000000000000000') { log('warn', 'Connect wallet first'); return; }
+  log('send', '→ Deploying SimpleStorage …');
+  const hash = await rpc('eth_sendTransaction', [{ from: acc, data: SIMPLE_STORAGE.bytecode }]);
+  if (!hash) return;
+  log('info', `Deploy tx ${hash} — waiting for receipt …`);
+  try {
+    const receipt = await waitForReceipt(hash);
+    deployedContract = receipt.contractAddress;
+    document.getElementById('contract-addr').value = deployedContract || '';
+    if (receipt.status === '0x1') log('ok', `Deployed at ${deployedContract}`);
+    else log('err', `Deploy reverted (status ${receipt.status})`);
+  } catch (e) { log('err', e.message); }
+}
+
+async function setValue() {
+  const acc = currentAccount();
+  if (acc === '0x0000000000000000000000000000000000000000') { log('warn', 'Connect wallet first'); return; }
+  const addr = contractAddr();
+  if (!addr) { log('warn', 'Deploy a contract first (or paste an address)'); return; }
+  const value = document.getElementById('set-value').value || '0';
+  const data  = SIMPLE_STORAGE.selectors.set + toUint256Hex(value);
+  const hash  = await rpc('eth_sendTransaction', [{ from: acc, to: addr, data }]);
+  if (hash) log('ok', `set(${value}) tx ${hash}`);
+}
+
+async function getValue() {
+  const addr = contractAddr();
+  if (!addr) { log('warn', 'Deploy a contract first (or paste an address)'); return; }
+  log('send', '→ get() via read RPC');
+  try {
+    const result = await readRpc('eth_call', [{ to: addr, data: SIMPLE_STORAGE.selectors.get }, 'latest']);
+    log('ok', `get() = ${BigInt(result).toString()}`);
+    logVal(result);
+  } catch (e) { log('err', e.message); }
+}
+
+// ── Future: Assets ─────────────────────────────────────────────────────────
+function watchAsset() {
+  return rpc('wallet_watchAsset', [{
+    type: 'ERC20',
+    options: {
+      address:  '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',
+      symbol:   'USDC',
+      decimals: 6,
+      image:    '',
+    },
+  }]);
+}
+
+async function promptAndRpcReceipt() {
+  const hash = prompt('Enter transaction hash:');
+  if (!hash) return;
+  return rpc('eth_getTransactionReceipt', [hash]);
+}
+</script>
+</body>
+</html>

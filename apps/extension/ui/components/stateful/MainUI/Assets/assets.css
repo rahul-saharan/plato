@@ -1,0 +1,273 @@
+.assets-page {
+    display: flex;
+    flex-direction: column;
+    padding: 14px 14px 20px;
+    gap: 14px;
+}
+
+.assets-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.assets-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+}
+
+.assets-add-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-dim);
+    border: 1px solid var(--accent-border);
+    border-radius: var(--radius-full);
+    padding: 4px 11px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.assets-add-btn:hover {
+    background: rgba(232, 131, 26, 0.2);
+}
+
+.assets-cancel-btn {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: color var(--transition);
+}
+
+.assets-cancel-btn:hover {
+    color: var(--text-primary);
+}
+
+/* ── Empty state ── */
+.assets-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 48px 20px;
+    color: var(--text-muted);
+}
+
+.assets-empty-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.assets-empty-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: center;
+    line-height: 1.5;
+    max-width: 220px;
+}
+
+.assets-empty-cta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius-full);
+    padding: 8px 18px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.assets-empty-cta:hover {
+    background: var(--accent-hover);
+}
+
+/* ── Token list ── */
+.assets-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.asset-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    transition: var(--transition);
+}
+
+.asset-row:hover {
+    border-color: var(--border-light);
+    background: var(--bg-elevated);
+}
+
+.asset-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.asset-meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.asset-symbol {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.asset-name {
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.asset-balance {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+}
+
+.asset-amount {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-family: 'Monaco', 'Courier New', monospace;
+}
+
+.asset-sym-label {
+    font-size: 10px;
+    color: var(--text-muted);
+}
+
+.asset-remove-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    border-radius: var(--radius-sm);
+    transition: var(--transition);
+    line-height: 0;
+    flex-shrink: 0;
+}
+
+.asset-remove-btn:hover {
+    color: var(--red);
+    background: var(--red-dim);
+}
+
+/* ── Add token form ── */
+.atf-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.atf-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.atf-field-sm {
+    max-width: 130px;
+}
+
+.atf-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.atf-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.atf-input {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 9px 12px;
+    color: var(--text-primary);
+    font-size: 13px;
+    outline: none;
+    transition: border-color var(--transition);
+    width: 100%;
+    font-family: inherit;
+}
+
+.atf-input::placeholder {
+    color: var(--text-muted);
+}
+
+.atf-input:focus {
+    border-color: var(--accent);
+}
+
+.atf-input.error {
+    border-color: var(--red);
+}
+
+.atf-error {
+    font-size: 11px;
+    color: var(--red);
+}
+
+.atf-submit {
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius-lg);
+    padding: 12px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+    width: 100%;
+    margin-top: 4px;
+}
+
+.atf-submit:hover {
+    background: var(--accent-hover);
+}

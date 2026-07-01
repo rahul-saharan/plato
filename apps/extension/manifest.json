@@ -1,0 +1,51 @@
+{
+    "manifest_version": 3,
+    "name": "Plato Wallet",
+    "version": "0.1.0",
+    "description": "Your keys, your crypto. Plato is a clean, secure EVM wallet built for everyone.",
+    "permissions": [
+        "storage",
+        "activeTab",
+        "tabs",
+        "windows"
+    ],
+    "host_permissions": ["<all_urls>"],
+    "background": {
+        "service_worker": "./assets/background.js",
+        "type": "module"
+    },
+    "icons": {
+        "16":  "apps/extension/icons/icon-16.png",
+        "32":  "apps/extension/icons/icon-32.png",
+        "48":  "apps/extension/icons/icon-48.png",
+        "128": "apps/extension/icons/icon-128.png"
+    },
+    "action": {
+        "default_popup": "apps/extension/index.html",
+        "default_icon": {
+            "16":  "apps/extension/icons/icon-16.png",
+            "32":  "apps/extension/icons/icon-32.png",
+            "48":  "apps/extension/icons/icon-48.png",
+            "128": "apps/extension/icons/icon-128.png"
+        }
+    },
+    "content_scripts": [
+        {
+            "matches": ["http://*/*", "https://*/*"],
+            "js": ["./assets/inpage.js"],
+            "world": "MAIN",
+            "run_at": "document_start"
+        },
+        {
+            "matches": ["http://*/*", "https://*/*"],
+            "js": ["./assets/bridge.js"],
+            "run_at": "document_start"
+        }
+    ],
+    "web_accessible_resources": [
+        {
+            "resources": ["assets/inpage.js"],
+            "matches": ["<all_urls>"]
+        }
+    ]
+}
